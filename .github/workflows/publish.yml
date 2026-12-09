@@ -1,0 +1,52 @@
+name: publish
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+# Trusted Publishing 必需：id-token 让 NuGet/login 能用 GitHub OIDC 换临时 key
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: CoreFrameWebAPI
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Pack
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VER="${GITHUB_REF_NAME#v}"
+            dotnet pack src/CoreFrameWebAPI.Abstractions -c Release -p:Version="$VER"
+            dotnet pack src/CoreFrameWebAPI.Core        -c Release -p:Version="$VER"
+            dotnet pack src/CoreFrameWebAPI.AspNetCore  -c Release -p:Version="$VER"
+          else
+            dotnet pack src/CoreFrameWebAPI.Abstractions -c Release
+            dotnet pack src/CoreFrameWebAPI.Core        -c Release
+            dotnet pack src/CoreFrameWebAPI.AspNetCore  -c Release
+          fi
+
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          # 必须与 nuget.org 上的 Package Owner 完全一致
+          user: Achong
+
+      - name: Push
+        run: |
+          for f in artifacts/*.nupkg; do
+            echo "push $f"
+            dotnet nuget push "$f" \
+              --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+              --source https://api.nuget.org/v3/index.json
+          done
