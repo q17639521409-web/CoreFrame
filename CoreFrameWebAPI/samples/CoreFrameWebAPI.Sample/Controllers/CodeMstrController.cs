@@ -1,7 +1,6 @@
 ﻿﻿using CoreFrameWebAPI.Sample;
 using CoreFrameWebAPI.Abstractions;
 using CoreFrameWebAPI.Core;
-using CoreFrameWebAPI.Sample;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CoreFrameWebAPI.Sample

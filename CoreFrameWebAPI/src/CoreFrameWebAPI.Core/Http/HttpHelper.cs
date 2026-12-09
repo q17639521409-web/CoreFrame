@@ -1,8 +1,10 @@
 ﻿﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
-using System.Net.Security;
 using System.Net;
+using System.Net.Http;
+using System.Net.Security;
 using System.Text;
 using System.Threading.Tasks;
 using CoreFrameWebAPI.Core;
@@ -107,189 +109,52 @@ namespace CoreFrameWebAPI.Core
         public string Request()
         {
             string rt = string.Empty;
-            HttpWebRequest myRequest = null;
-            HttpWebResponse myResponse = null;
-            Stream reqStream = null;
-            StreamReader reader = null;
+            HttpClientHandler handler = null;
+            HttpClient client = null;
             try
             {
-                //创建一个HTTP请求
-                myRequest = (HttpWebRequest)WebRequest.Create(UriWithQuery);
-                //myRequest.ProtocolVersion = HttpVersion.Version10;
-                myRequest.Method = Type.ToString();
-                //内容类型
-                //myRequest.ContentType = Type == "xml" ? "text/xml; charset=utf-8" : "application/json; charset=UTF-8";
-                myRequest.AutomaticDecompression = DecompressionMethods.GZip;
-                myRequest.MaximumAutomaticRedirections = 1;
-                myRequest.AllowAutoRedirect = true;
-                myRequest.Timeout = Timeout;
-                //HttpRequestCachePolicy noCachePolicy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
-                if (UseProxy)
-                    myRequest.Proxy = new WebProxy(ProxyUrl, ProxyPort);
-                //myRequest.Headers.Add("body", body);
-                foreach (var item in Header)
+                handler = new HttpClientHandler
                 {
-                    myRequest.Headers.Add(item.Key, item.Value);
-                }
+                    AutomaticDecompression = DecompressionMethods.All,
+                    AllowAutoRedirect = true,
+                    MaxAutomaticRedirections = 1
+                };
 
-                //ACH 接口需要要Tlsv1.2
-                System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
-
-                // HTTPS跳过签名验证
+                // 证书校验仅作用于本次请求，不再写入进程级 ServicePointManager（避免全局关闭证书校验）
                 if (!CheckCertValid && Uri.ToLower().StartsWith("https"))
                 {
-                    ServicePointManager.ServerCertificateValidationCallback = new RemoteCertificateValidationCallback(RemoteCertificateValidationCallback);
+                    handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
                 }
 
-                //将Body字符串转化为字节
-                byte[] bodyByte = null;
-                Stream postStream = new MemoryStream(); //流定义
-                switch (BodyType)
+                if (UseProxy && !string.IsNullOrEmpty(ProxyUrl))
                 {
-                    case BodyType.Form:
-                        {
-                            myRequest.ContentType = "application/x-www-form-urlencoded";
-                            var bodydata = Body.Select(pair => pair.Key + "=" +  pair.Value.GetCString())
-                                .DefaultIfEmpty("")
-                                .Aggregate((a, b) => a + "&" + b);
-                            bodyByte = ContentEncoding.GetBytes(bodydata);
-                            break;
-                        }
-                    case BodyType.Json:
-                        {
-                            myRequest.ContentType = "application/json";
-                            var bodydata = JsonHelper.ObjectToJson(Body);
-                            bodyByte = ContentEncoding.GetBytes(bodydata);
-                            break;
-                        }
-                    case BodyType.ListJson:
-                        {
-                            myRequest.ContentType = "application/json";
-                            var bodydata = JsonHelper.ObjectToJson(BodyList);
-                            bodyByte = ContentEncoding.GetBytes(bodydata);
-                            break;
-                        }
-                    case BodyType.XML:
-                        {
-                            myRequest.ContentType = "text/xml; charset=utf-8";
-                            bodyByte = ContentEncoding.GetBytes(BodyStr);
-                            break;
-                        }
-                    case BodyType.Multipart:
-                        {
-                            //表单上传文件
-                            string boundary = "----" + DateTime.Now.Ticks.ToString("x"); //分隔符
-                            myRequest.ContentType = string.Format("multipart/form-data; boundary={0}", boundary);
-
-                            //判断是否用Form上传文件
-                            var formUploadFile = FormModelList != null && FormModelList.Count > 0;
-                            if (formUploadFile)
-                            {
-                                //文件数据模板
-                                string fileFormdataTemplate =
-                                    "\r\n--" + boundary +
-                                    "\r\nContent-Disposition: form-data; name=\"{0}\"; filename=\"{1}\"" +
-                                    "\r\nContent-Type: application/octet-stream" +
-                                    "\r\n\r\n";
-                                //文本数据模板
-                                string dataFormdataTemplate =
-                                    "\r\n--" + boundary +
-                                    "\r\nContent-Disposition: form-data; name=\"{0}\"" +
-                                    "\r\n\r\n{1}";
-
-                                foreach (var item in FormModelList)
-                                {
-                                    string formdata = null;
-                                    if (item.IsFile)
-                                    {
-                                        //上传文件
-                                        formdata = string.Format(
-                                            fileFormdataTemplate,
-                                            item.Key, //表单键
-                                            item.FileName //文件名
-                                        );
-                                    }
-                                    else
-                                    {
-                                        //上传文本
-                                        formdata = string.Format(
-                                            dataFormdataTemplate,
-                                            item.Key,  //表单键
-                                            item.Value //文件值 Json等等
-                                        );
-                                    }
-
-                                    //统一处理
-                                    byte[] formdataBytes = null;
-                                    //第一行不需要换行
-                                    if (postStream.Length == 0)
-                                        formdataBytes = Encoding.UTF8.GetBytes(formdata.Substring(2, formdata.Length - 2));
-                                    else
-                                        formdataBytes = Encoding.UTF8.GetBytes(formdata);
-                                    postStream.Write(formdataBytes, 0, formdataBytes.Length);
-
-                                    //写入文件内容
-                                    if (item.FileContent != null && item.FileContent.Length > 0)
-                                    {
-                                        using (var stream = item.FileContent)
-                                        {
-                                            byte[] buffer = new byte[1024];
-                                            int bytesRead = 0;
-                                            while ((bytesRead = stream.Read(buffer, 0, buffer.Length)) != 0)
-                                            {
-                                                postStream.Write(buffer, 0, bytesRead);
-                                            }
-                                        }
-                                    }
-                                }
-                                //结尾
-                                var footer = Encoding.UTF8.GetBytes("\r\n--" + boundary + "--\r\n");
-                                postStream.Write(footer, 0, footer.Length);
-                            }
-                            break;
-                        }
-                }
-                if ((bodyByte != null && bodyByte.Length > 0))
-                {
-                    //byte[] buf = ContentEncoding.GetBytes(Body);
-                    myRequest.ContentLength = bodyByte.Length;
-
-
-                    //发送请求，获得请求流
-                    reqStream = myRequest.GetRequestStream();
-                    reqStream.Flush();
-                    reqStream.Write(bodyByte, 0, bodyByte.Length);
-                    reqStream.Flush();
-                    reqStream.Close();
+                    handler.Proxy = new WebProxy(ProxyUrl, ProxyPort);
+                    handler.UseProxy = true;
                 }
 
-                if (postStream != null && postStream.Length > 0)
+                client = new HttpClient(handler)
                 {
-                    myRequest.ContentLength = postStream.Length;
-                    myRequest.Accept = "*/*";
-                    myRequest.KeepAlive = true;
-                    //myRequest.UserAgent = "Mozilla/5.0 (Windows NT 6.1; WOW64AppleWebKit/537.36 (KHTML, like Gecko) Chrome/31.0.1650.5Safari/537.36";
-                    //写入二进制流
-                    postStream.Position = 0;
-                    //直接写入流
-                    Stream requestStream = myRequest.GetRequestStream();
+                    Timeout = TimeSpan.FromMilliseconds(Timeout)
+                };
 
-                    byte[] buffer = new byte[1024];
-                    int bytesRead = 0;
-                    while ((bytesRead = postStream.Read(buffer, 0, buffer.Length)) != 0)
+                using (var request = new HttpRequestMessage(new HttpMethod(Type.ToString()), UriWithQuery))
+                {
+                    foreach (var item in Header)
                     {
-                        requestStream.Write(buffer, 0, bytesRead);
+                        request.Headers.TryAddWithoutValidation(item.Key, item.Value);
                     }
-                    postStream.Close();//关闭文件访问
-                }
 
-                // 获得接口返回值
-                myResponse = (HttpWebResponse)myRequest.GetResponse();
-                reader = new StreamReader(myResponse.GetResponseStream(), Encoding.UTF8);
-                rt = reader.ReadToEnd();
-                reader.Close();
-                myResponse.Close();
-                myRequest.Abort();
+                    HttpContent content = BuildContent();
+                    if (content != null)
+                    {
+                        request.Content = content;
+                    }
+
+                    using (var response = client.SendAsync(request).GetAwaiter().GetResult())
+                    {
+                        rt = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -297,12 +162,56 @@ namespace CoreFrameWebAPI.Core
             }
             finally
             {
-                if (reqStream != null) reqStream.Close();
-                if (reader != null) reader.Close();
-                if (myResponse != null) myResponse.Close();
-                if (myRequest != null) myRequest.Abort();
+                client?.Dispose();
+                handler?.Dispose();
             }
             return rt;
+        }
+
+        private HttpContent BuildContent()
+        {
+            switch (BodyType)
+            {
+                case BodyType.Form:
+                    {
+                        var bodydata = Body.Select(pair => pair.Key + "=" + pair.Value.GetCString())
+                            .DefaultIfEmpty("")
+                            .Aggregate((a, b) => a + "&" + b);
+                        return new StringContent(bodydata, ContentEncoding, "application/x-www-form-urlencoded");
+                    }
+                case BodyType.Json:
+                    return new StringContent(JsonHelper.ObjectToJson(Body), ContentEncoding, "application/json");
+                case BodyType.ListJson:
+                    return new StringContent(JsonHelper.ObjectToJson(BodyList), ContentEncoding, "application/json");
+                case BodyType.XML:
+                    return new StringContent(BodyStr ?? string.Empty, ContentEncoding, "text/xml");
+                case BodyType.Multipart:
+                    return BuildMultipartContent();
+                default:
+                    return null;
+            }
+        }
+
+        private HttpContent BuildMultipartContent()
+        {
+            string boundary = "----" + DateTime.Now.Ticks.ToString("x");
+            var multipart = new MultipartFormDataContent(boundary);
+            if (FormModelList != null && FormModelList.Count > 0)
+            {
+                foreach (var item in FormModelList)
+                {
+                    if (item.IsFile && item.FileContent != null)
+                    {
+                        var streamContent = new StreamContent(item.FileContent);
+                        multipart.Add(streamContent, item.Key, item.FileName ?? "file");
+                    }
+                    else
+                    {
+                        multipart.Add(new StringContent(item.Value ?? string.Empty, ContentEncoding), item.Key);
+                    }
+                }
+            }
+            return multipart;
         }
 
         public static string ParseQueryString(Dictionary<string, string> querys)
@@ -315,7 +224,7 @@ namespace CoreFrameWebAPI.Core
         }
 
         /// <summary>
-        /// https 签名跳过
+        /// https 签名跳过（保留以兼容外部调用；新实现使用请求级回调，不再全局生效）
         /// </summary>
         /// <param name="send"></param>
         /// <param name="certificate"></param>

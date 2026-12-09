@@ -15,7 +15,7 @@ namespace CoreFrameWebAPI.Sample
         Task<ResultModel> Get(BasicSearchModel searchModel);
         Task<ResultModel> Post(UserMstr codeMstr);
         Task<ResultModel> Put(UserMstr codeMstr);
-        new Task<ResultModel> Delete(List<UserMstr> listCodeMstr);
+        Task<ResultModel> Delete(List<UserMstr> listCodeMstr);
         Task<ResultModel> DownloadTemplate();
         Task<ResultModel> Import(IFormFile file);
         Task<ResultModel> Export(BasicSearchModel searchModel);

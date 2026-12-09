@@ -1,5 +1,4 @@
 ﻿﻿using CoreFrameWebAPI.Abstractions;
-using CoreFrameWebAPI.Abstractions;
 using SqlSugar;
 using CoreFrameWebAPI.Core;
 using System.Linq.Expressions;
@@ -19,6 +18,10 @@ namespace CoreFrameWebAPI.AspNetCore
         {
             get
             {
+                if (_BaseDal == null)
+                {
+                    throw new InvalidOperationException("Database client is not initialized. Ensure DbContext is resolved via DI with a registered IUnitOfWork.");
+                }
                 if (!isChangeDb && typeof(TEntity).GetTypeInfo().GetCustomAttributes(typeof(SugarTable), inherit: true).FirstOrDefault((object x) => x.GetType() == typeof(SugarTable)) is SugarTable sugarTable && !string.IsNullOrEmpty(sugarTable.TableDescription))
                 {
                     _BaseDal.ChangeDatabase(sugarTable.TableDescription.ToLower());
@@ -53,7 +56,7 @@ namespace CoreFrameWebAPI.AspNetCore
         //        var mainDbConfig = dbList.FirstOrDefault(p => p.ConnId == mainDbId);
         //        if (mainDbConfig == null)
         //        {
-        //            SerilogHelper.WriteLog("SqlSugarHelper", "OnLogExecuting", $"Main database configuration not found.");
+        //            LogHelper.WriteLog("SqlSugarHelper", "OnLogExecuting", $"Main database configuration not found.");
         //            return;
         //        }
 
@@ -80,14 +83,14 @@ namespace CoreFrameWebAPI.AspNetCore
         //        {
         //            _BaseDal.Aop.OnLogExecuting = (sql, pars) =>
         //            {
-        //                SerilogHelper.WriteLog("SqlSugarHelper", "OnLogExecuting", $"sql:{sql}");
-        //                SerilogHelper.WriteLog("SqlSugarHelper", "OnLogExecuting", $"pars:{JsonHelper.ObjectToJson(pars)}");
+        //                LogHelper.WriteLog("SqlSugarHelper", "OnLogExecuting", $"sql:{sql}");
+        //                LogHelper.WriteLog("SqlSugarHelper", "OnLogExecuting", $"pars:{JsonHelper.ObjectToJson(pars)}");
         //            };
         //        }
         //    }
         //    catch (Exception ex)
         //    {
-        //        SerilogHelper.WriteLog("DbContext", "Constructor", $"Failed to initialize database connection: {ex.Message}");
+        //        LogHelper.WriteLog("DbContext", "Constructor", $"Failed to initialize database connection: {ex.Message}");
         //        throw new Exception("Failed to initialize database connection.", ex);
         //    }
         //}
@@ -108,14 +111,14 @@ namespace CoreFrameWebAPI.AspNetCore
         //        {
         //            _BaseDal.Aop.OnLogExecuting = (sql, pars) =>
         //            {
-        //                SerilogHelper.WriteLog("SqlSugarHelper", "OnLogExecuting", $"sql:{sql}");
-        //                SerilogHelper.WriteLog("SqlSugarHelper", "OnLogExecuting", $"pars:{JsonHelper.ObjectToJson(pars)}");
+        //                LogHelper.WriteLog("SqlSugarHelper", "OnLogExecuting", $"sql:{sql}");
+        //                LogHelper.WriteLog("SqlSugarHelper", "OnLogExecuting", $"pars:{JsonHelper.ObjectToJson(pars)}");
         //            };
         //        }
         //    }
         //    catch (Exception ex)
         //    {
-        //        SerilogHelper.WriteLog("DbContext", "Constructor", $"Failed to initialize database connection: {ex.Message}");
+        //        LogHelper.WriteLog("DbContext", "Constructor", $"Failed to initialize database connection: {ex.Message}");
         //        throw new Exception("Failed to initialize database connection.", ex);
         //    }
         //}

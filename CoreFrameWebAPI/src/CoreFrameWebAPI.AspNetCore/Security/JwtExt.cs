@@ -47,7 +47,7 @@ namespace CoreFrameWebAPI.AspNetCore
                        // 处理未授权访问
                        OnChallenge = delegate (JwtBearerChallengeContext context)
                        {
-                           context.Response.Headers.Add("Token-Error", context.ErrorDescription);
+                           context.Response.Headers["Token-Error"] = context.ErrorDescription;
                            return Task.CompletedTask;
                        },
 
@@ -65,20 +65,20 @@ namespace CoreFrameWebAPI.AspNetCore
                                // 检查签发者（Issuer）
                                if (jwtSecurityToken.Issuer != Issuer)
                                {
-                                   context.Response.Headers.Add("Token-Error-Iss", "issuer is wrong!");
+                                   context.Response.Headers["Token-Error-Iss"] = "issuer is wrong!";
                                }
 
                                // 检查受众（Audience）
                                if (jwtSecurityToken.Audiences.FirstOrDefault() != Audience)
                                {
-                                   context.Response.Headers.Add("Token-Error-Aud", "Audience is wrong!");
+                                   context.Response.Headers["Token-Error-Aud"] = "Audience is wrong!";
                                }
                            }
 
                            // 处理 Token 过期错误
                            if (context.Exception.GetType() == typeof(SecurityTokenExpiredException))
                            {
-                               context.Response.Headers.Add("Token-Expired", "true");
+                               context.Response.Headers["Token-Expired"] = "true";
                            }
 
                            return Task.CompletedTask;
@@ -137,7 +137,7 @@ namespace CoreFrameWebAPI.AspNetCore
                 {
                     OnChallenge = delegate (JwtBearerChallengeContext context)
                     {
-                        context.Response.Headers.Add("Token-Error", context.ErrorDescription);
+                        context.Response.Headers["Token-Error"] = context.ErrorDescription;
                         return Task.CompletedTask;
                     },
                     OnAuthenticationFailed = delegate (AuthenticationFailedContext context)
@@ -149,16 +149,16 @@ namespace CoreFrameWebAPI.AspNetCore
                             JwtSecurityToken jwtSecurityToken = jwtSecurityTokenHandler.ReadJwtToken(text);
                             if (jwtSecurityToken.Issuer != Issuer)
                             {
-                                context.Response.Headers.Add("Token-Error-Iss", "issuer is wrong!");
+                                context.Response.Headers["Token-Error-Iss"] = "issuer is wrong!";
                             }
                             if (jwtSecurityToken.Audiences.FirstOrDefault() != Audience)
                             {
-                                context.Response.Headers.Add("Token-Error-Aud", "Audience is wrong!");
+                                context.Response.Headers["Token-Error-Aud"] = "Audience is wrong!";
                             }
                         }
                         if (context.Exception.GetType() == typeof(SecurityTokenExpiredException))
                         {
-                            context.Response.Headers.Add("Token-Expired", "true");
+                            context.Response.Headers["Token-Expired"] = "true";
                         }
                         return Task.CompletedTask;
                     }

@@ -1,5 +1,4 @@
 ﻿﻿using CoreFrameWebAPI.Core;
-using CoreFrameWebAPI.Core;
 
 namespace CoreFrameWebAPI.AspNetCore
 {
@@ -27,25 +26,5 @@ namespace CoreFrameWebAPI.AspNetCore
             return (item, item2);
         }
 
-        private static MutiDBOperate SpecialDbString(MutiDBOperate mutiDBOperate)
-        {
-            if (mutiDBOperate.DbType == DataBaseType.Sqlite)
-            {
-                mutiDBOperate.Connection = "DataSource=" + Path.Combine(Environment.CurrentDirectory, mutiDBOperate.Connection);
-            }
-            else if (mutiDBOperate.DbType == DataBaseType.SqlServer)
-            {
-                mutiDBOperate.Connection = DifDBConnOfSecurity("D:\\my-file\\dbCountPsw1_SqlserverConn.txt", mutiDBOperate.Connection);
-            }
-            else if (mutiDBOperate.DbType == DataBaseType.MySql)
-            {
-                mutiDBOperate.Connection = DifDBConnOfSecurity("D:\\my-file\\dbCountPsw1_MySqlConn.txt", mutiDBOperate.Connection);
-            }
-            else if (mutiDBOperate.DbType == DataBaseType.Oracle)
-            {
-                mutiDBOperate.Connection = DifDBConnOfSecurity("D:\\my-file\\dbCountPsw1_OracleConn.txt", mutiDBOperate.Connection);
-            }
-            return mutiDBOperate;
-        }
     }
 }

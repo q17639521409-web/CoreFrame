@@ -93,7 +93,7 @@ namespace CoreFrameWebAPI.AspNetCore
                                 Para = JsonHelper.ObjectToJson(p),
                                 ExecutionTime = db.Ado.SqlExecutionTime.TotalMilliseconds
                             };
-                            SerilogHelper.WriteLog("SqlLog", "ExecutLog", JsonHelper.JsonFormat(JsonHelper.ObjectToJson(obj3)));
+                            LogHelper.WriteLog("SqlLog", "ExecutLog", JsonHelper.JsonFormat(JsonHelper.ObjectToJson(obj3)));
                         });
                     };
                     db.Aop.OnError = delegate (SqlSugarException ex)
@@ -112,7 +112,7 @@ namespace CoreFrameWebAPI.AspNetCore
                                 ExecutionTime = db.Ado.SqlExecutionTime.TotalMilliseconds,
                                 Ex = ex
                             };
-                            SerilogHelper.WriteLog("SqlLog", "ErrorLog", JsonHelper.JsonFormat(JsonHelper.ObjectToJson(obj2)));
+                            LogHelper.WriteLog("SqlLog", "ErrorLog", JsonHelper.JsonFormat(JsonHelper.ObjectToJson(obj2)));
                         });
                     };
                     db.Aop.OnDiffLogEvent = delegate (DiffLogModel DiffLogModel)
@@ -133,7 +133,7 @@ namespace CoreFrameWebAPI.AspNetCore
                                 AfterData = DiffLogModel.AfterData
                             };
                             //SendDbLog(DiffLogModel, db.Ado.Connection.ConnectionString, db.Ado.Connection.Database);
-                            SerilogHelper.WriteLog("SqlLog", "DiffLog", JsonHelper.JsonFormat(JsonHelper.ObjectToJson(obj)));
+                            LogHelper.WriteLog("SqlLog", "DiffLog", JsonHelper.JsonFormat(JsonHelper.ObjectToJson(obj)));
                         });
                     };
                 }

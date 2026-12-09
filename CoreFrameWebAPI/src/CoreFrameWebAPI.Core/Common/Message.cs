@@ -1,10 +1,4 @@
-﻿﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace CoreFrameWebAPI.Core
+﻿﻿namespace CoreFrameWebAPI.Core
 {
     public static class Message
     {
@@ -21,6 +15,5 @@ namespace CoreFrameWebAPI.Core
 			}
 			return res;
         }
-
     }
 }

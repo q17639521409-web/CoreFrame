@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace CoreFrameWebAPI.Core
 {
-    public static class UntilConvert
+    public static class UtilConvert
     {
         public static bool GetIsEmptyOrNull(this object thisValue)
         {

@@ -20,7 +20,7 @@ namespace CoreFrameWebAPI.AspNetCore
             Schemes = schemes;
         }
 
-        protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, PermissionRequirement requirement)
+        protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, PermissionRequirement requirement)
         {
             _ = 2;
             try
@@ -57,7 +57,7 @@ namespace CoreFrameWebAPI.AspNetCore
                         //        { "sessionid", token }
                         //    }
                         //    }.Request(), typeof(ResultModel))));
-                        //    SerilogHelper.WriteLog("PermissionHandler", "HandleRequirementAsync", "rm", JsonHelper.ObjectToJson(resultModel));
+                        //    LogHelper.WriteLog("PermissionHandler", "HandleRequirementAsync", "rm", JsonHelper.ObjectToJson(resultModel));
                         //    if (resultModel.Code != 10000)
                         //    {
                         //        context.Fail();
@@ -98,9 +98,10 @@ namespace CoreFrameWebAPI.AspNetCore
             }
             catch (Exception ex)
             {
-                SerilogHelper.WriteErrorLog("PermissionHandler", "HandleRequirementAsync", ex);
+                LogHelper.WriteErrorLog("PermissionHandler", "HandleRequirementAsync", ex);
                 context.Fail();
             }
+            return Task.CompletedTask;
         }
     }
 }

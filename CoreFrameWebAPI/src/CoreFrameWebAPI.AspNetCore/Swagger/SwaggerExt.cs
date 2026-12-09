@@ -49,7 +49,7 @@ namespace CoreFrameWebAPI.AspNetCore
 
                 options.SwaggerDoc("v1", new OpenApiInfo
                 {
-                    Version = EnumApiVerson.v1.GetCString(),
+                    Version = EnumApiVersion.v1.GetCString(),
                     Title = ApiName + " 接口文档",
                     Description = ApiName + " RESTful API",
                     Contact = new OpenApiContact

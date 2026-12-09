@@ -11,7 +11,7 @@ namespace CoreFrameWebAPI.Core
     public class AppSetting
     {
         static IConfiguration Configuration { get; set; }
-        static string ContentPath { get; set; }
+        static string ContentPath { get; set; } = AppContext.BaseDirectory;
 
         public AppSetting()
         {
@@ -45,7 +45,7 @@ namespace CoreFrameWebAPI.Core
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
             }

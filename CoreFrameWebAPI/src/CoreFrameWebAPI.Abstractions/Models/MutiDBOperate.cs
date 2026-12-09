@@ -1,4 +1,4 @@
-﻿﻿namespace CoreFrameWebAPI.AspNetCore
+﻿﻿namespace CoreFrameWebAPI.Abstractions
 {
     public static class MainDb
     {
@@ -8,7 +8,6 @@
     public class MutiDBOperate
     {
         public string ConnId { get; set; }
-
         public string MainConnId { get; set; }
 
         public bool Enabled { get; set; }

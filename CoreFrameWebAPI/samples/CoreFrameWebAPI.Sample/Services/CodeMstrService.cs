@@ -27,8 +27,7 @@ namespace CoreFrameWebAPI.Sample
         /// <summary>
         /// 构造函数
         /// </summary>
-        /// <param name="dal"></param>
-        /// <param name="unitOfWork"></param>
+        /// <param name="_dalUser"></param>
         /// <param name="accessor"></param>
         public CodeMstrService(
             IDbContext<UserMstr> _dalUser ,
@@ -152,7 +151,7 @@ namespace CoreFrameWebAPI.Sample
         /// 删除
         /// </summary>
         /// <param name="listCodeMstr"></param>
-        public new async Task<ResultModel> Delete(List<UserMstr> listCodeMstr)
+        public async Task<ResultModel> Delete(List<UserMstr> listCodeMstr)
         {
             ResultModel rm = new ResultModel();
             try
@@ -194,7 +193,7 @@ namespace CoreFrameWebAPI.Sample
         /// <summary>
         /// 下载模板
         /// </summary>
-        public async Task<ResultModel> DownloadTemplate()
+        public Task<ResultModel> DownloadTemplate()
         {
             ResultModel rm = new ResultModel();
             try
@@ -204,7 +203,7 @@ namespace CoreFrameWebAPI.Sample
                 {
                     rm.ResultCode = "10001";
                     rm.ResultMsg = "找不到该模板：".GetMessage(1001025, language) + filePath;
-                    return rm;
+                    return Task.FromResult(rm);
                 }
                 rm.Data = filePath;
             }
@@ -213,13 +212,13 @@ namespace CoreFrameWebAPI.Sample
                 rm.ResultCode = "10001";
                 rm.ResultMsg = ex.Message;
             }
-            return rm;
+            return Task.FromResult(rm);
         }
 
         /// <summary>
         /// 导入
         /// </summary>
-        public async Task<ResultModel> Import(IFormFile file)
+        public Task<ResultModel> Import(IFormFile file)
         {
             ResultModel rm = new ResultModel();
             //_unitOfWork.BeginTran();
@@ -363,13 +362,13 @@ namespace CoreFrameWebAPI.Sample
                 rm.ResultCode = "10001";
                 rm.ResultMsg = ex.Message;
             }
-            return rm;
+            return Task.FromResult(rm);
         }
 
         /// <summary>
         /// 输出
         /// </summary>
-        public async Task<ResultModel> Export(BasicSearchModel searchModel)
+        public Task<ResultModel> Export(BasicSearchModel searchModel)
         {
             ResultModel rm = new ResultModel();
             try
@@ -423,7 +422,7 @@ namespace CoreFrameWebAPI.Sample
                 rm.ResultCode = "10001";
                 rm.ResultMsg = ex.Message;
             }
-            return rm;
+            return Task.FromResult(rm);
         }
 
         #endregion

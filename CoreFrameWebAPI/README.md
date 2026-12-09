@@ -11,8 +11,8 @@ CoreFrameWebAPI/
 ├─ src/
 │  ├─ CoreFrameWebAPI.Abstractions/   ① 契约包：IDbContext/IUnitOfWork、ResultModel、
 │  │                                    分页基类、DatabaseConfig、MutiDBOperate、枚举
-│  ├─ CoreFrameWebAPI.Core/           ② 基座包：AppSetting、JsonHelper、SerilogHelper、
-│  │                                    HttpHelper、Message、UntilConvert（不依赖 ASP.NET）
+│  ├─ CoreFrameWebAPI.Core/           ② 基座包：AppSetting、JsonHelper、LogHelper、
+│  │                                    HttpHelper、Message、UtilConvert（不依赖 ASP.NET）
 │  └─ CoreFrameWebAPI.AspNetCore/     ③ 装配包：Data/（DbContext、UnitOfWork、SqlSugar 装配）
 │                                       Security/（JWT、权限策略）Swagger/ Middleware/
 │                                       HttpContexts/ DependencyInjection/
@@ -46,7 +46,7 @@ app.UseFrameSwagger();
 
 ## 相对原项目的关键改动
 
-1. **解除依赖倒挂**：原 Common→Service 反向引用已消除（Message/UntilConvert 归入 Core）。
+1. **解除依赖倒挂**：原 Common→Service 反向引用已消除（Message/UtilConvert 归入 Core）。
 2. **去掉 Assembly.LoadFrom**：Autofac 注册改为程序集扫描，业务程序集由宿主传入，不再依赖配置里的 dll 文件名。
 3. **业务出包**：CodeMstr/UserMstr 实体与服务全部移入 Sample，三个包内零业务代码。
 4. **命名空间统一**：按包根命名空间组织，修复 UserMstr 的 `FrameWebAPI.WebAPI.Models.Models` 遗留。

@@ -9,7 +9,7 @@ namespace CoreFrameWebAPI.Abstractions
     /// <summary>
     /// Swagger文档版本枚举
     /// </summary>
-    public enum EnumApiVerson
+    public enum EnumApiVersion
     {
         v1,
         v2,

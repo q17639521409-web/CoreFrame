@@ -83,7 +83,6 @@ namespace CoreFrameWebAPI.Core
         {
             try
             {
-                new DataSet();
                 return (DataSet)JsonConvert.DeserializeObject(JsonString, typeof(DataSet));
             }
             catch
@@ -173,7 +172,7 @@ namespace CoreFrameWebAPI.Core
                 foreach (T val in vals)
                 {
                     using MemoryStream memoryStream = new MemoryStream();
-                    dataContractJsonSerializer.WriteObject((Stream)memoryStream, (object?)val);
+                    dataContractJsonSerializer.WriteObject((Stream)memoryStream, (object)val);
                     stringBuilder.Append(Encoding.UTF8.GetString(memoryStream.ToArray()));
                 }
             }
@@ -186,7 +185,6 @@ namespace CoreFrameWebAPI.Core
 
         public static T ParseFormByJson<T>(string jsonStr)
         {
-            Activator.CreateInstance<T>();
             using MemoryStream stream = new MemoryStream(Encoding.UTF8.GetBytes(jsonStr));
             return (T)new DataContractJsonSerializer(typeof(T)).ReadObject((Stream)stream);
         }
@@ -200,7 +198,7 @@ namespace CoreFrameWebAPI.Core
                 foreach (SendData val in vals)
                 {
                     using MemoryStream memoryStream = new MemoryStream();
-                    dataContractJsonSerializer.WriteObject((Stream)memoryStream, (object?)val);
+                    dataContractJsonSerializer.WriteObject((Stream)memoryStream, (object)val);
                     stringBuilder.Append(Encoding.UTF8.GetString(memoryStream.ToArray()));
                 }
             }
