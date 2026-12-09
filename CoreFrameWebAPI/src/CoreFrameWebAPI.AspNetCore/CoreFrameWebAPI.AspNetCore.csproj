@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>CoreFrameWebAPI 宿主装配包：SqlSugar 数据访问实现、JWT 鉴权与权限策略、Swagger 文档、请求上下文与中间件。ASP.NET Core 宿主引用本包完成装配。</Description>
+    <PackageTags>webapi;framework;aspnetcore;sqlsugar;jwt;swagger;autofac</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Autofac" />
+    <PackageReference Include="Autofac.Extensions.DependencyInjection" />
+    <PackageReference Include="Autofac.Extras.DynamicProxy" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CoreFrameWebAPI.Abstractions\CoreFrameWebAPI.Abstractions.csproj" />
+    <ProjectReference Include="..\CoreFrameWebAPI.Core\CoreFrameWebAPI.Core.csproj" />
+  </ItemGroup>
+
+</Project>

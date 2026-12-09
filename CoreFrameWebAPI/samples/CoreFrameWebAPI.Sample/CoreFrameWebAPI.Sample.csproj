@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>CoreFrameWebAPI.Sample</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CoreFrameWebAPI.AspNetCore\CoreFrameWebAPI.AspNetCore.csproj" />
+  </ItemGroup>
+
+</Project>

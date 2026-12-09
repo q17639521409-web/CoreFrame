@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>CoreFrameWebAPI 契约包：数据访问接口、统一返回模型、分页查询基类、配置契约与枚举。业务项目仅引用本包即可编写服务与单测。</Description>
+    <PackageTags>webapi;framework;abstractions;sqlsugar</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SqlSugarCore" />
+  </ItemGroup>
+
+</Project>
