@@ -1,8 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Description>CoreFrameWebAPI 契约包：数据访问接口、统一返回模型、分页查询基类、配置契约与枚举。业务项目仅引用本包即可编写服务与单测。</Description>
-    <PackageTags>webapi;framework;abstractions;sqlsugar</PackageTags>
+    <!-- 覆盖根目录 Directory.Build.props 的单目标设置：包本身双目标发布 -->
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
+    <Description>CoreFrameWebAPI 契约包：数据访问接口、工作单元与领域事件契约、DDD 基类、统一返回模型、分页查询基类、配置契约与枚举。业务项目仅引用本包即可编写服务与单测。</Description>
+    <PackageTags>webapi;framework;abstractions;sqlsugar;ddd</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

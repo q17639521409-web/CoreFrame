@@ -1,8 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Description>CoreFrameWebAPI 宿主装配包：SqlSugar 数据访问实现、JWT 鉴权与权限策略、Swagger 文档、请求上下文与中间件。ASP.NET Core 宿主引用本包完成装配。</Description>
-    <PackageTags>webapi;framework;aspnetcore;sqlsugar;jwt;swagger;autofac</PackageTags>
+    <!-- 覆盖根目录 Directory.Build.props 的单目标设置：包本身双目标发布 -->
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
+    <Description>CoreFrameWebAPI 宿主装配包：SqlSugar 数据访问实现、进程内事件总线装配、工作单元领域事件派发、跨服务 HTTP 发布、JWT 鉴权与权限策略、Swagger 文档、请求上下文与中间件。ASP.NET Core 宿主引用本包完成装配。</Description>
+    <PackageTags>webapi;framework;aspnetcore;sqlsugar;jwt;swagger;autofac;eventbus</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
@@ -14,6 +17,7 @@
     <PackageReference Include="Autofac.Extensions.DependencyInjection" />
     <PackageReference Include="Autofac.Extras.DynamicProxy" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.Extensions.Http.Polly" />
     <PackageReference Include="Swashbuckle.AspNetCore" />
   </ItemGroup>
 

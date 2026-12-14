@@ -1,5 +1,6 @@
 using System.Reflection;
 using Autofac;
+using Autofac.Extensions.DependencyInjection;
 
 namespace CoreFrameWebAPI.AspNetCore;
 
@@ -28,7 +29,22 @@ public class AutofacModuleRegister : Autofac.Module
                .As<IUnitOfWork>()
                .InstancePerLifetimeScope();
 
-        // 业务程序集：实现类按其实现的接口注册
+        // 进程内事件总线：必须包「当前 ILifetimeScope」的 provider，
+        // 保证处理器注入的 DbContext/UnitOfWork 与业务同 scope、同 SqlSugarClient、同事务。
+        // 未调用 AddFrameEventBus 时按默认 FailFast 选项兜底，不影响 v1.0 老项目直接升级。
+        builder.Register(c => new LocalEventBus(
+                   new AutofacServiceProvider(c.Resolve<ILifetimeScope>()),
+                   c.ResolveOptional<EventBusOptions>()))
+               .As<ILocalEventBus>()
+               .InstancePerLifetimeScope();
+
+        // 跨服务发布：HTTP 实现（消费方只依赖 IIntegrationEventPublisher）
+        builder.RegisterType<HttpIntegrationEventPublisher>()
+               .As<IIntegrationEventPublisher>()
+               .InstancePerLifetimeScope();
+
+        // 业务程序集：实现类按其实现的接口注册（事件处理器 IEventHandler<> 也由这里完成，
+        // 不要在其他地方重复注册，否则会被解析出两份、事件执行两次）
         foreach (var assembly in _assemblies)
         {
             builder.RegisterAssemblyTypes(assembly)
