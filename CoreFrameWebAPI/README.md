@@ -17,10 +17,17 @@ CoreFrameWebAPI/
 │                                       Security/（JWT、权限策略）Swagger/ Middleware/
 │                                       HttpContexts/ DependencyInjection/
 ├─ samples/CoreFrameWebAPI.Sample/    ④ 业务示例（不进包）：CodeMstr 全套 CRUD + Excel
+├─ samples/CoreFrameWebAPI.DddSample/ ⑤ DDD 案例（不进包）：聚合根 + 领域事件 + 事务回滚
 └─ artifacts/                         dotnet pack 输出（已 gitignore）
 ```
 
 依赖方向单向：`Abstractions ← Core ← AspNetCore ← Sample`（Core 实际零自有依赖）。
+
+### DDD 案例
+
+`samples/CoreFrameWebAPI.DddSample` 是框架自带的可运行案例（SQLite，`dotnet run` 即可），
+覆盖聚合根业务规则、值对象、领域事件派发、处理器与业务同事务回滚、跨服务事件发布时机。
+流程说明与 curl 脚本见该目录的 [README](samples/CoreFrameWebAPI.DddSample/README.md)。
 
 ## 引用方式
 
