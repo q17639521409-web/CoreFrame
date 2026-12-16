@@ -18,10 +18,12 @@ CoreFrameWebAPI/
 │                                       HttpContexts/ DependencyInjection/
 ├─ samples/CoreFrameWebAPI.Sample/    ④ 业务示例（不进包）：CodeMstr 全套 CRUD + Excel
 ├─ samples/CoreFrameWebAPI.DddSample/ ⑤ DDD 案例（不进包）：聚合根 + 领域事件 + 事务回滚
+├─ tests/CoreFrameWebAPI.Tests/       单元测试（不进包，当前仅 net9.0）
+├─ docs/REFACTOR_PLAN.md             改造方案与任务/决策状态
 └─ artifacts/                         dotnet pack 输出（已 gitignore）
 ```
 
-依赖方向单向：`Abstractions ← Core ← AspNetCore ← Sample`（Core 实际零自有依赖）。
+依赖方向单向：`Abstractions ← Core ← AspNetCore ← Sample`。Core 依赖 Abstractions 与少量基础 NuGet 包（Newtonsoft.Json、log4net 等），不依赖 ASP.NET Core。契约包因接口暴露 `ISqlSugarClient` 而传递依赖 `SqlSugarCore`（本框架基于 SqlSugar）。
 
 ### DDD 案例
 
@@ -33,10 +35,10 @@ CoreFrameWebAPI/
 
 ```xml
 <!-- 业务/类库项目：只引契约 -->
-<PackageReference Include="CoreFrameWebAPI.Abstractions" Version="1.0.0" />
+<PackageReference Include="CoreFrameWebAPI.Abstractions" Version="1.1.0" />
 
 <!-- Web 宿主：引装配包，自动带回 Core 与 Abstractions -->
-<PackageReference Include="CoreFrameWebAPI.AspNetCore" Version="1.0.0" />
+<PackageReference Include="CoreFrameWebAPI.AspNetCore" Version="1.1.0" />
 ```
 
 宿主装配（见 Sample/Program.cs）：
@@ -58,7 +60,7 @@ app.UseFrameSwagger();
 3. **业务出包**：CodeMstr/UserMstr 实体与服务全部移入 Sample，三个包内零业务代码。
 4. **命名空间统一**：按包根命名空间组织，修复 UserMstr 的 `FrameWebAPI.WebAPI.Models.Models` 遗留。
 5. **删除无用依赖**：Model 层的 Microsoft.AspNetCore.Http 2.3.0 已移除；AspNetCore 改用 FrameworkReference。
-6. **编码统一 UTF-8 BOM**；删除 MyContext、WeatherForecast 等空壳。
+6. **编码统一 UTF-8 无 BOM**；删除 MyContext、WeatherForecast 等空壳。
 
 ## 构建与打包
 

@@ -1,4 +1,4 @@
-﻿﻿using System;
+using System;
 using CoreFrameWebAPI.Core;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Abstractions;

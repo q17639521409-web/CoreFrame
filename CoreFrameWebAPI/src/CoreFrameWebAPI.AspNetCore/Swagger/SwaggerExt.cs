@@ -1,4 +1,4 @@
-﻿﻿using Autofac.Core;
+using Autofac.Core;
 using CoreFrameWebAPI.Abstractions;
 using CoreFrameWebAPI.Core;
 using Microsoft.AspNetCore.Authentication.JwtBearer;

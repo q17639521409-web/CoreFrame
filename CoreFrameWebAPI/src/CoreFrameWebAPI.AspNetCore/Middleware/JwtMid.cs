@@ -1,4 +1,4 @@
-﻿﻿using CoreFrameWebAPI.Core;
+using CoreFrameWebAPI.Core;
 using Swashbuckle.AspNetCore.SwaggerUI;
 
 namespace CoreFrameWebAPI.AspNetCore

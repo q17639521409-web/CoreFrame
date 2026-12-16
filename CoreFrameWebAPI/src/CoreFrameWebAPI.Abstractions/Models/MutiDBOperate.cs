@@ -1,4 +1,4 @@
-﻿﻿namespace CoreFrameWebAPI.Abstractions
+namespace CoreFrameWebAPI.Abstractions
 {
     public static class MainDb
     {

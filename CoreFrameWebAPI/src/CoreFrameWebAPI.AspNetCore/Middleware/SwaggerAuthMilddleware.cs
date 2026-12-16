@@ -1,4 +1,4 @@
-﻿﻿using CoreFrameWebAPI.Core;
+using CoreFrameWebAPI.Core;
 using CoreFrameWebAPI.Core;
 using System.Net.Http.Headers;
 using System.Text;

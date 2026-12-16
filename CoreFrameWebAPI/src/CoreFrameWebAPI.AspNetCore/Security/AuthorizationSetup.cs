@@ -1,4 +1,4 @@
-﻿﻿using CoreFrameWebAPI.Core;
+using CoreFrameWebAPI.Core;
 using CoreFrameWebAPI.AspNetCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;

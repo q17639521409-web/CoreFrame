@@ -1,4 +1,4 @@
-﻿﻿using CoreFrameWebAPI.Abstractions;
+using CoreFrameWebAPI.Abstractions;
 using CoreFrameWebAPI.Core;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;

@@ -1,4 +1,4 @@
-﻿﻿using CoreFrameWebAPI.Core;
+using CoreFrameWebAPI.Core;
 using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;

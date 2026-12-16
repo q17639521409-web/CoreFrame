@@ -1,4 +1,4 @@
-﻿﻿using CoreFrameWebAPI.AspNetCore;
+using CoreFrameWebAPI.AspNetCore;
 
 namespace CoreFrameWebAPI.AspNetCore
 {

@@ -1,4 +1,4 @@
-﻿﻿using CoreFrameWebAPI.Abstractions;
+using CoreFrameWebAPI.Abstractions;
 using SqlSugar;
 using CoreFrameWebAPI.Core;
 using System.Linq.Expressions;

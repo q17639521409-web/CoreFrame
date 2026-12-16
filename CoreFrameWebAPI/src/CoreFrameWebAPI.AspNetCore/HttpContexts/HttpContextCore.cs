@@ -1,4 +1,4 @@
-﻿﻿using CoreFrameWebAPI.Core;
+using CoreFrameWebAPI.Core;
 using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;

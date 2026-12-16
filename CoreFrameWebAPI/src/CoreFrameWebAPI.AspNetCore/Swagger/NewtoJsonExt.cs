@@ -1,4 +1,4 @@
-﻿﻿using Autofac.Core;
+using Autofac.Core;
 using System.Text;
 
 namespace CoreFrameWebAPI.AspNetCore

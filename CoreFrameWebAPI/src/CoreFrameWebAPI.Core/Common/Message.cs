@@ -1,4 +1,4 @@
-﻿﻿namespace CoreFrameWebAPI.Core
+namespace CoreFrameWebAPI.Core
 {
     public static class Message
     {

@@ -1,4 +1,4 @@
-﻿﻿namespace CoreFrameWebAPI.AspNetCore
+namespace CoreFrameWebAPI.AspNetCore
 {
     public class LogMid
     {
