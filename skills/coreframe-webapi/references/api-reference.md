@@ -231,4 +231,4 @@ DBType 数字映射：MySql=0、SqlServer=1、Sqlite=2、Oracle=3、PostgreSQL=4
 3. `Message.GetMessage` 为空实现。
 4. `PermissionHandler` 只做 `x-token` 存在性检查，完整令牌校验未启用。
 5. `DbContext` 无参构造仅供 Autofac 泛型注册，直接 `new DbContext<T>()` 使用 `Db` 会抛 `InvalidOperationException`。
-6. 包版本 1.0.0 发布于 nuget.org；本项目源码在 `CoreFrameWebAPI` 仓库的 `src/` 下。
+6. 包版本 1.1.0 发布于 nuget.org（发布方式见 SKILL.md「发布 NuGet 包」一节，使用 .github/workflows/publish.yml）；本项目源码在 `CoreFrameWebAPI` 仓库的 `src/` 下。

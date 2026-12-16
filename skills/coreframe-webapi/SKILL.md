@@ -1,6 +1,6 @@
 ---
 name: coreframe-webapi
-description: 用 CoreFrameWebAPI 三个 NuGet 包（Abstractions / Core / AspNetCore）搭建 .NET 8 Web API。当用户要新建或改造 ASP.NET Core Web API 项目、接入该框架、用 SqlSugar 写泛型仓储与 Service/Controller、配置 JWT 权限与 Swagger、装配 Program.cs 与 appsettings.json，或排查该框架的用法和报错时使用。也用于复用其固定的 Entity + Service + Controller 增删改查套路，避免重新设计分层和装配。
+description: 用 CoreFrameWebAPI 三个 NuGet 包（Abstractions / Core / AspNetCore）搭建 .NET 8 Web API，以及通过 GitHub Actions（.github/workflows/publish.yml）发布其 NuGet 版本。当用户要新建或改造 ASP.NET Core Web API 项目、接入该框架、用 SqlSugar 写泛型仓储与 Service/Controller、配置 JWT 权限与 Swagger、装配 Program.cs 与 appsettings.json、排查该框架的用法和报错，或发布/升级该框架的 NuGet 包版本时使用。也用于复用其固定的 Entity + Service + Controller 增删改查套路，避免重新设计分层和装配。
 ---
 
 # CoreFrameWebAPI 接入
@@ -18,10 +18,10 @@ description: 用 CoreFrameWebAPI 三个 NuGet 包（Abstractions / Core / AspNet
 引用：类库项目只引 Abstractions；宿主引 AspNetCore（自动带回 Core 与 Abstractions）。
 
 ```xml
-<PackageReference Include="CoreFrameWebAPI.AspNetCore" Version="1.0.0" />
+<PackageReference Include="CoreFrameWebAPI.AspNetCore" Version="1.1.0" />
 ```
 
-若 nuget.org 尚未索引到，或需要改源码，退回本地源：在 `nuget.config` 里加 `artifacts` 目录为 source，或直接 `ProjectReference`。
+版本以 nuget.org 上最新可用版本为准（仓库 `Directory.Build.props` 的 `<Version>` 当前为 1.1.0）。若 nuget.org 尚未索引到，或需要改源码，退回本地源：在 `nuget.config` 里加 `artifacts` 目录为 source，或直接 `ProjectReference`。
 
 ## 装配顺序（顺序错了会启动失败）
 
@@ -148,6 +148,38 @@ public class CodeMstrController : BasicController
 - 直连 PG 时框架默认 `PgSqlIsAutoToLower = true`，表名/列名按小写处理。
 - 日志落盘在 `{程序目录}/log/{yyyy-MM-dd}/{name}_{yyyyMMdd}.txt`，`LogHelper.WriteErrorLog` 记完整堆栈。
 - 权限策略：`Client` / `Admin` / `SystemOrAdmin` / `A_S_O` 按角色；`Permission` 走 `PermissionHandler`，`Authentication:Enabled=false` 时全部放行。
+
+## 发布 NuGet 包（发版流程）
+
+框架三个包通过 GitHub Actions 发布，workflow 文件：`.github/workflows/publish.yml`（仓库 `q17639521409-web/CoreFrame`）。使用 nuget.org **Trusted Publishing**，不需要也不能用本地 API Key：`NuGet/login@v1` 用 GitHub OIDC 换 1 小时临时 key 再推送。
+
+两种触发方式及版本号来源：
+
+| 触发方式 | 版本号来源 |
+|---|---|
+| 推送 `v*` tag | tag 名去掉 `v` 前缀（`v1.2.0` → `1.2.0`） |
+| GitHub Actions 页面手动 Run workflow（`workflow_dispatch`） | `CoreFrameWebAPI/Directory.Build.props` 的 `<Version>` |
+
+workflow 步骤：`actions/checkout@v5` → `actions/setup-dotnet@v5`（9.0.x）→ `Pack`（`dotnet pack src/<三个项目> -c Release`，输出到 `CoreFrameWebAPI/artifacts/`）→ `NuGet/login@v1`（`user: Achong`，必须与 nuget.org Package Owner 一致）→ `Push`（遍历 `artifacts/*.nupkg` 推到 `https://api.nuget.org/v3/index.json`）。
+
+正常发版命令：
+
+```powershell
+cd C:\Achong\M\Project\GitHub\CoreFrame
+# 1. 改 CoreFrameWebAPI/Directory.Build.props 里的 <Version>（版本只改这一处）
+# 2. 提交并推送
+git add -A; git commit -m "release 1.1.0"; git push origin main
+# 3. 打 tag 触发发布（tag 版本会覆盖 props 里的版本）
+git tag v1.1.0; git push origin v1.1.0
+```
+
+操作注意：
+
+- **同一版本号不能重复推送**，nuget.org 会返回 `409 Conflict`，已发布的版本只能递增或网页 unlist。
+- workflow 里权限必须包含 `id-token: write`，否则 `NuGet/login` 失败。
+- 三个包必须同版本号发布；AspNetCore 的 nuspec 对 Abstractions/Core 的依赖是精确版本。
+- 本机手动推包需要另行在 nuget.org 创建 API Key，与 Trusted Publishing 互不影响；当前项目不再使用该方式。
+- 发布后在 nuget.org「Manage packages」看到 `Validating` 属于首次发布的正常验证，通过后页面约几分钟到十几分钟才可访问。
 
 ## 参考文件
 

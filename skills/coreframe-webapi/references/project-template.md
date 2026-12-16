@@ -14,7 +14,7 @@
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="CoreFrameWebAPI.Abstractions" Version="1.0.0" />
+    <PackageReference Include="CoreFrameWebAPI.Abstractions" Version="1.1.0" />
   </ItemGroup>
 </Project>
 ```
@@ -29,7 +29,7 @@ Web 宿主：
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="CoreFrameWebAPI.AspNetCore" Version="1.0.0" />
+    <PackageReference Include="CoreFrameWebAPI.AspNetCore" Version="1.1.0" />
     <PackageReference Include="Autofac.Extensions.DependencyInjection" Version="10.0.0" />
   </ItemGroup>
 </Project>
